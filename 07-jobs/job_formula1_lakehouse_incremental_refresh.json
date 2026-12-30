@@ -1,0 +1,288 @@
+{
+  "name": "job_formula1_lakehouse_incremental_refresh",
+  "email_notifications": {
+    "no_alert_for_skipped_runs": false
+  },
+  "webhook_notifications": {},
+  "timeout_seconds": 0,
+  "max_concurrent_runs": 1,
+  "tasks": [
+    {
+      "task_key": "01_Ingest_Circuits_File",
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/kayam.eswar@gmail.com/formula1-project-incremental-load/02-bronze/01_Ingest Circuits File",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "01_Transform_Circuits_Data",
+      "depends_on": [
+        {
+          "task_key": "01_Ingest_Circuits_File"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/kayam.eswar@gmail.com/formula1-project-incremental-load/03-silver/01_Transform Circuits Data",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "02_Ingest_Races_File",
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/kayam.eswar@gmail.com/formula1-project-incremental-load/02-bronze/02_Ingest Races File",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "02_Transform_Races_Data",
+      "depends_on": [
+        {
+          "task_key": "02_Ingest_Races_File"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/kayam.eswar@gmail.com/formula1-project-incremental-load/03-silver/02_Transform Races Data",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "03_Ingest_Constructors_File",
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/kayam.eswar@gmail.com/formula1-project-incremental-load/02-bronze/03_Ingest Constructors File",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "03_Transform_Constructors_Data",
+      "depends_on": [
+        {
+          "task_key": "03_Ingest_Constructors_File"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/kayam.eswar@gmail.com/formula1-project-incremental-load/03-silver/03_Transform Constructors Data",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "04_Ingest_Drivers_File",
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/kayam.eswar@gmail.com/formula1-project-incremental-load/02-bronze/04_Ingest Drivers File",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "04_Transform_Drivers_Data",
+      "depends_on": [
+        {
+          "task_key": "04_Ingest_Drivers_File"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/kayam.eswar@gmail.com/formula1-project-incremental-load/03-silver/04_Transform Drivers Data",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "05_Ingest_Results_File",
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/kayam.eswar@gmail.com/formula1-project-incremental-load/02-bronze/05_Ingest Results File",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "05_Transform_Results_Data",
+      "depends_on": [
+        {
+          "task_key": "05_Ingest_Results_File"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/kayam.eswar@gmail.com/formula1-project-incremental-load/03-silver/05_Transform Results Data",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "06_Ingest_Sprints_File",
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/kayam.eswar@gmail.com/formula1-project-incremental-load/02-bronze/06_Ingest Sprints File",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "06_Transform_Sprints_Data",
+      "depends_on": [
+        {
+          "task_key": "06_Ingest_Sprints_File"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/kayam.eswar@gmail.com/formula1-project-incremental-load/03-silver/06_Transform Sprints Data",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "Dim_Races",
+      "depends_on": [
+        {
+          "task_key": "01_Transform_Circuits_Data"
+        },
+        {
+          "task_key": "02_Transform_Races_Data"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/kayam.eswar@gmail.com/formula1-project-incremental-load/04-gold/Dim_Races",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "Ref_Nationality_Region",
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/kayam.eswar@gmail.com/formula1-project-incremental-load/04-gold/Ref_Nationality_Region",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "Dim_Constructors",
+      "depends_on": [
+        {
+          "task_key": "Ref_Nationality_Region"
+        },
+        {
+          "task_key": "03_Transform_Constructors_Data"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/kayam.eswar@gmail.com/formula1-project-incremental-load/04-gold/Dim_Constructors",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "Dim_Drivers",
+      "depends_on": [
+        {
+          "task_key": "Ref_Nationality_Region"
+        },
+        {
+          "task_key": "04_Transform_Drivers_Data"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/kayam.eswar@gmail.com/formula1-project-incremental-load/04-gold/Dim_Drivers",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "fact_session_results",
+      "depends_on": [
+        {
+          "task_key": "05_Transform_Results_Data"
+        },
+        {
+          "task_key": "06_Transform_Sprints_Data"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/kayam.eswar@gmail.com/formula1-project-incremental-load/04-gold/fact_session_results",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    }
+  ],
+  "queue": {
+    "enabled": true
+  },
+  "parameters": [
+    {
+      "name": "p_batch_id",
+      "default": ""
+    }
+  ],
+  "performance_target": "PERFORMANCE_OPTIMIZED",
+  "parent_path": "/Workspace/Users/kayam.eswar@gmail.com/formula1-project-incremental-load"
+}

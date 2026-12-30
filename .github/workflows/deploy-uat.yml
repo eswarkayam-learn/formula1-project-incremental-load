@@ -1,0 +1,28 @@
+name: Deploy to UAT
+
+on:
+  push:
+    branches:
+      - release
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Databricks CLI
+        uses: databricks/setup-cli@main
+
+      - name: Validate bundle for UAT
+        run: databricks bundle validate --target uat
+        env:
+          DATABRICKS_HOST: ${{ secrets.UAT_DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.UAT_DATABRICKS_TOKEN }}
+
+      - name: Deploy bundle to UAT
+        run: databricks bundle deploy --target uat
+        env:
+          DATABRICKS_HOST: ${{ secrets.UAT_DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.UAT_DATABRICKS_TOKEN }}
