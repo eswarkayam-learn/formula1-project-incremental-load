@@ -16,10 +16,10 @@ jobs:
         uses: databricks/setup-cli@main
 
       - name: Clean git metadata before sync
-        run: rm -rf .git .github
+        run: rm -rf .git .github databricks.yml
 
       - name: Deploy code to UAT
-        run: databricks workspace import-dir . /Workspace/Users/eswar.kayam@gmail.com --overwrite
+        run: databricks workspace import-dir . /Workspace/Users/eswar.kayam@gmail.com/formula1-project-incremental-load --overwrite
         env:
           DATABRICKS_HOST: ${{ secrets.UAT_DATABRICKS_HOST }}
           DATABRICKS_TOKEN: ${{ secrets.UAT_DATABRICKS_TOKEN }}
