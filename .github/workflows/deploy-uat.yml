@@ -19,24 +19,36 @@ jobs:
         run: rm -rf .git .github databricks.yml
 
       - name: Deploy code to UAT
-        run: databricks workspace import-dir . /Workspace/Users/eswar.kayam@gmail.com/formula1-project-incremental-load --overwrite
+        run: databricks workspace import-dir . /Workspace/Users/eswar.kayam@gmail.com --overwrite
         env:
           DATABRICKS_HOST: ${{ secrets.UAT_DATABRICKS_HOST }}
           DATABRICKS_TOKEN: ${{ secrets.UAT_DATABRICKS_TOKEN }}
 
       - name: Deploy Jobs to UAT UI
         run: |
-          for file in 07-jobs/*.json; do
+          deploy_job() {
+            local file="$1"
+            local child_id="${2:-}"
             echo "Processing $file..."
-            
+
             # Extract .settings if exported from UI, and swap Dev user path to UAT user path
             jq 'if .settings then .settings else . end' "$file" \
-              | sed 's|/Workspace/Users/kayam.eswar@gmail.com/|/Workspace/Users/eswar.kayam@gmail.com/|g' \
+              | sed 's|/Workspace/Users/kayam.eswar@gmail.com|/Workspace/Users/eswar.kayam@gmail.com|g' \
               > /tmp/job_payload.json
-            
+
+            # Replace old Dev child job_id with new UAT child job_id if provided
+            if [ -n "$child_id" ]; then
+              jq --argjson cid "$child_id" '
+                .tasks |= map(
+                  if .run_job_task then .run_job_task.job_id = $cid else . end
+                )
+              ' /tmp/job_payload.json > /tmp/job_payload_updated.json
+              mv /tmp/job_payload_updated.json /tmp/job_payload.json
+            fi
+
             JOB_NAME=$(jq -r '.name' /tmp/job_payload.json)
             EXISTING_JOB_ID=$(databricks jobs list --name "$JOB_NAME" --output json | jq -r '.[0].job_id // empty')
-            
+
             if [ -z "$EXISTING_JOB_ID" ]; then
               echo "Creating new job: $JOB_NAME"
               databricks jobs create --json @/tmp/job_payload.json
@@ -46,7 +58,17 @@ jobs:
                 '{job_id: ($id | tonumber), new_settings: $settings[0]}' > /tmp/reset_payload.json
               databricks jobs reset --json @/tmp/reset_payload.json
             fi
-          done
+          }
+
+          # 1. Deploy child job first
+          deploy_job "07-jobs/job_formula1_lakehouse_incremental_refresh.json"
+
+          # 2. Fetch the new UAT job_id of the child job
+          CHILD_JOB_ID=$(databricks jobs list --name "job_formula1_lakehouse_incremental_refresh" --output json | jq -r '.[0].job_id')
+          echo "Resolved UAT Child Job ID: $CHILD_JOB_ID"
+
+          # 3. Deploy parent orchestration job with the resolved UAT child job_id
+          deploy_job "07-jobs/job_formula1_incremental_orchestration.json" "$CHILD_JOB_ID"
         env:
           DATABRICKS_HOST: ${{ secrets.UAT_DATABRICKS_HOST }}
           DATABRICKS_TOKEN: ${{ secrets.UAT_DATABRICKS_TOKEN }}
