@@ -32,7 +32,7 @@ jobs:
             echo "Processing $file..."
 
             jq 'if .settings then .settings else . end' "$file" \
-              | sed 's|/Workspace/Users/kayam.eswar@gmail.com|/Workspace/Users/eswar.kayam@gmail.com|g' \
+              | sed 's|/Workspace/Users/kayam.eswar@gmail.com/|/Workspace/Users/eswar.kayam@gmail.com/|g' \
               > /tmp/job_payload.json
 
             if [ -n "$child_id" ]; then
@@ -74,7 +74,6 @@ jobs:
             DISPLAY_NAME=$(basename "$file" .lvdash.json)
             SERIALIZED_DASHBOARD=$(cat "$file")
 
-            # Check if dashboard already exists in UAT
             EXISTING_DASHBOARD_ID=$(databricks lakeview list --output json \
               | jq -r --arg name "$DISPLAY_NAME" '.[] | select(.display_name == $name) | .dashboard_id // empty' \
               | head -n 1)
