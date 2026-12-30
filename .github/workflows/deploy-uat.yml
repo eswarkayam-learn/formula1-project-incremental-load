@@ -5,6 +5,11 @@ on:
     branches:
       - release
 
+env:
+  DEV_USER_PATH: /Workspace/Users/kayam.eswar@gmail.com
+  UAT_USER_PATH: /Workspace/Users/eswar.kayam@gmail.com
+  PROJECT_FOLDER: formula1-project-incremental-load
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -19,7 +24,7 @@ jobs:
         run: rm -rf .git .github databricks.yml
 
       - name: Deploy code to UAT
-        run: databricks workspace import-dir . /Workspace/Users/eswar.kayam@gmail.com --overwrite
+        run: databricks workspace import-dir . "$UAT_USER_PATH/$PROJECT_FOLDER" --overwrite
         env:
           DATABRICKS_HOST: ${{ secrets.UAT_DATABRICKS_HOST }}
           DATABRICKS_TOKEN: ${{ secrets.UAT_DATABRICKS_TOKEN }}
@@ -32,7 +37,7 @@ jobs:
             echo "Processing $file..."
 
             jq 'if .settings then .settings else . end' "$file" \
-              | sed 's|/Workspace/Users/kayam.eswar@gmail.com/|/Workspace/Users/eswar.kayam@gmail.com/|g' \
+              | sed "s|$DEV_USER_PATH|$UAT_USER_PATH|g" \
               > /tmp/job_payload.json
 
             if [ -n "$child_id" ]; then
@@ -67,7 +72,7 @@ jobs:
 
       - name: Deploy Dashboards to UAT UI
         run: |
-          PARENT_PATH="/Workspace/Users/eswar.kayam@gmail.com"
+          PARENT_PATH="$UAT_USER_PATH/$PROJECT_FOLDER"
 
           for file in 08-dashboards/*.lvdash.json; do
             echo "Processing dashboard $file..."
