@@ -31,12 +31,10 @@ jobs:
             local child_id="${2:-}"
             echo "Processing $file..."
 
-            # Extract .settings if exported from UI, and swap Dev user path to UAT user path
             jq 'if .settings then .settings else . end' "$file" \
               | sed 's|/Workspace/Users/kayam.eswar@gmail.com|/Workspace/Users/eswar.kayam@gmail.com|g' \
               > /tmp/job_payload.json
 
-            # Replace old Dev child job_id with new UAT child job_id if provided
             if [ -n "$child_id" ]; then
               jq --argjson cid "$child_id" '
                 .tasks |= map(
@@ -60,15 +58,45 @@ jobs:
             fi
           }
 
-          # 1. Deploy child job first
           deploy_job "07-jobs/job_formula1_lakehouse_incremental_refresh.json"
-
-          # 2. Fetch the new UAT job_id of the child job
           CHILD_JOB_ID=$(databricks jobs list --name "job_formula1_lakehouse_incremental_refresh" --output json | jq -r '.[0].job_id')
-          echo "Resolved UAT Child Job ID: $CHILD_JOB_ID"
-
-          # 3. Deploy parent orchestration job with the resolved UAT child job_id
           deploy_job "07-jobs/job_formula1_incremental_orchestration.json" "$CHILD_JOB_ID"
+        env:
+          DATABRICKS_HOST: ${{ secrets.UAT_DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.UAT_DATABRICKS_TOKEN }}
+
+      - name: Deploy Dashboards to UAT UI
+        run: |
+          PARENT_PATH="/Workspace/Users/eswar.kayam@gmail.com"
+
+          for file in 08-dashboards/*.lvdash.json; do
+            echo "Processing dashboard $file..."
+            DISPLAY_NAME=$(basename "$file" .lvdash.json)
+            SERIALIZED_DASHBOARD=$(cat "$file")
+
+            # Check if dashboard already exists in UAT
+            EXISTING_DASHBOARD_ID=$(databricks lakeview list --output json \
+              | jq -r --arg name "$DISPLAY_NAME" '.[] | select(.display_name == $name) | .dashboard_id // empty' \
+              | head -n 1)
+
+            jq -n \
+              --arg name "$DISPLAY_NAME" \
+              --arg path "$PARENT_PATH" \
+              --arg dashboard "$SERIALIZED_DASHBOARD" \
+              '{display_name: $name, parent_path: $path, serialized_dashboard: $dashboard}' \
+              > /tmp/dashboard_payload.json
+
+            if [ -z "$EXISTING_DASHBOARD_ID" ]; then
+              echo "Creating new dashboard: $DISPLAY_NAME"
+              NEW_ID=$(databricks lakeview create --json @/tmp/dashboard_payload.json --output json | jq -r '.dashboard_id')
+              echo "Publishing dashboard: $DISPLAY_NAME (ID: $NEW_ID)"
+              databricks lakeview publish "$NEW_ID"
+            else
+              echo "Updating existing dashboard: $DISPLAY_NAME (ID: $EXISTING_DASHBOARD_ID)"
+              databricks lakeview update "$EXISTING_DASHBOARD_ID" --json @/tmp/dashboard_payload.json
+              databricks lakeview publish "$EXISTING_DASHBOARD_ID"
+            fi
+          done
         env:
           DATABRICKS_HOST: ${{ secrets.UAT_DATABRICKS_HOST }}
           DATABRICKS_TOKEN: ${{ secrets.UAT_DATABRICKS_TOKEN }}
