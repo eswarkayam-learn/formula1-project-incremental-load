@@ -28,5 +28,3 @@ targets:
     permissions:
       - user_name: eswar.kayam@gmail.com
         level: CAN_MANAGE
-      - group_name: data-engineers
-        level: CAN_VIEW
