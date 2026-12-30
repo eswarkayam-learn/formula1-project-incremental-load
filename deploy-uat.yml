@@ -1,0 +1,25 @@
+name: Deploy to UAT
+
+on:
+  push:
+    branches:
+      - release
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Databricks CLI
+        uses: databricks/setup-cli@main
+
+      - name: Clean git metadata before sync
+        run: rm -rf .git .github
+
+      - name: Deploy code to UAT
+        run: databricks workspace import-dir . /Workspace/Users/eswar.kayam@gmail.com --overwrite
+        env:
+          DATABRICKS_HOST: ${{ secrets.UAT_DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.UAT_DATABRICKS_TOKEN }}
