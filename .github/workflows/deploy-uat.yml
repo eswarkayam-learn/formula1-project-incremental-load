@@ -23,3 +23,30 @@ jobs:
         env:
           DATABRICKS_HOST: ${{ secrets.UAT_DATABRICKS_HOST }}
           DATABRICKS_TOKEN: ${{ secrets.UAT_DATABRICKS_TOKEN }}
+
+      - name: Deploy Jobs to UAT UI
+        run: |
+          for file in 07-jobs/*.json; do
+            echo "Processing $file..."
+            
+            # Extract .settings if exported from UI, and swap Dev user path to UAT user path
+            jq 'if .settings then .settings else . end' "$file" \
+              | sed 's|/Workspace/Users/kayam.eswar@gmail.com/|/Workspace/Users/eswar.kayam@gmail.com/|g' \
+              > /tmp/job_payload.json
+            
+            JOB_NAME=$(jq -r '.name' /tmp/job_payload.json)
+            EXISTING_JOB_ID=$(databricks jobs list --name "$JOB_NAME" --output json | jq -r '.[0].job_id // empty')
+            
+            if [ -z "$EXISTING_JOB_ID" ]; then
+              echo "Creating new job: $JOB_NAME"
+              databricks jobs create --json @/tmp/job_payload.json
+            else
+              echo "Updating existing job: $JOB_NAME (ID: $EXISTING_JOB_ID)"
+              jq -n --arg id "$EXISTING_JOB_ID" --slurpfile settings /tmp/job_payload.json \
+                '{job_id: ($id | tonumber), new_settings: $settings[0]}' > /tmp/reset_payload.json
+              databricks jobs reset --json @/tmp/reset_payload.json
+            fi
+          done
+        env:
+          DATABRICKS_HOST: ${{ secrets.UAT_DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.UAT_DATABRICKS_TOKEN }}
