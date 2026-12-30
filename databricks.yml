@@ -24,7 +24,7 @@ targets:
     mode: production
     workspace:
       host: https://dbc-69c308bf-cbe2.cloud.databricks.com
-      root_path: /Workspace/Users/eswar.kayam@gmail.com/.bundle/${bundle.name}/${bundle.target}
+      root_path: /Workspace/Users/eswar.kayam@gmail.com
     permissions:
       - user_name: eswar.kayam@gmail.com
         level: CAN_MANAGE
